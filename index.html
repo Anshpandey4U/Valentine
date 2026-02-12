@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>My Valentine Gift</title>
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Playfair+Display:ital,wght@0,400;1,400&family=Poppins:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        val: { pink: '#ec4899', red: '#be185d', wine: '#831843', deep: '#500724' }
+                    },
+                    fontFamily: {
+                        script: ['"Dancing Script"', 'cursive'],
+                        serif: ['"Playfair Display"', 'serif'],
+                        sans: ['"Poppins"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at center, #831843 0%, #500724 100%);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+        }
+
+        /* 3D Book Structure */
+        .scene {
+            perspective: 1500px;
+            width: 90vw;
+            max-width: 400px;
+            height: 70vh;
+            max-height: 600px;
+            position: relative;
+        }
+
+        .book {
+            width: 100%;
+            height: 100%;
+            position: relative;
+            transform-style: preserve-3d;
+        }
+
+        .page {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            transform-origin: left center;
+            transition: transform 1s cubic-bezier(0.25, 1, 0.5, 1);
+            background: white;
+            border-radius: 4px 16px 16px 4px;
+            box-shadow: 5px 5px 15px rgba(0,0,0,0.3);
+            cursor: pointer;
+            transform-style: preserve-3d;
+        }
+
+        .page.flipped {
+            transform: rotateY(-180deg);
+            pointer-events: none;
+        }
+
+        .page-face {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 24px;
+            text-align: center;
+        }
+
+        .front {
+            background: linear-gradient(to right, #fdf2f8, #fff);
+            z-index: 2;
+            border-radius: 4px 16px 16px 4px;
+            border-right: 1px solid #ddd;
+        }
+
+        .back {
+            background: #fce7f3;
+            transform: rotateY(180deg);
+            z-index: 1;
+            border-radius: 16px 4px 4px 16px;
+            border-left: 1px solid #ddd;
+        }
+
+        /* Animations */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+        .animate-float { animation: float 3s ease-in-out infinite; }
+        
+        .confetti {
+            position: absolute;
+            width: 10px; height: 10px;
+            background: gold;
+            animation: fall 2.5s linear forwards;
+            pointer-events: none;
+            z-index: 999;
+        }
+        @keyframes fall {
+            to { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .arena { position: relative; width: 100%; height: 150px; }
+        .runaway { position: absolute; transition: all 0.2s ease; }
+
+    </style>
+</head>
+<body>
+
+<div class="scene">
+    <div class="book" id="book-container">
+        
+        <div class="page" style="z-index: 1;">
+            <div class="page-face front">
+                <h2 class="font-script text-3xl text-val-red mb-4">Love Calculator</h2>
+                <input type="text" id="calc-name1" readonly class="w-full bg-pink-100 p-2 rounded mb-2 text-center font-bold text-val-wine">
+                <div class="text-xl">+</div>
+                <input type="text" id="calc-name2" placeholder="Partner's Name" class="w-full border-2 border-pink-300 p-2 rounded mb-4 text-center">
+                <button onclick="calculate()" class="bg-val-red text-white px-6 py-2 rounded-full shadow-lg">Calculate ❤️</button>
+                <div id="result" class="mt-4 text-4xl font-script text-val-wine"></div>
+            </div>
+            <div class="page-face back"></div>
+        </div>
+
+        <div class="page" id="page-proposal" style="z-index: 2;">
+            <div class="page-face front">
+                <h1 class="font-script text-4xl text-val-red mb-2">My Dearest <span class="u-name"></span></h1>
+                <p class="font-serif italic text-sm text-gray-600 mb-8 px-4">
+                    We have walked through the pages of love together. Now, my heart has one question for you...
+                </p>
+                <h2 class="font-bold text-2xl text-val-wine mb-8">Will You Be My Valentine?</h2>
+                
+                <div class="arena">
+                    <button onclick="sayYes()" class="absolute left-4 top-4 bg-val-pink text-white px-6 py-3 rounded-full font-bold shadow-lg hover:scale-110 transition">YES 💖</button>
+                    <button id="no-btn" class="runaway bg-gray-300 text-gray-600 px-4 py-2 rounded-full text-xs font-bold right-4 top-4">NO</button>
+                </div>
+            </div>
+            <div class="page-face back"></div>
+        </div>
+
+        <div id="standard-pages"></div>
+
+        <div class="page" id="cover-page" style="z-index: 20;">
+            <div class="page-face front" style="background: radial-gradient(circle, #fff, #fce7f3);">
+                
+                <div class="animate-float mb-6">
+                    <div class="text-9xl filter drop-shadow-xl transform transition duration-500" id="heart-gift">💝</div>
+                </div>
+
+                <div class="w-full max-w-xs relative z-20">
+                    <input type="text" id="username" placeholder="Enter Name..." class="w-full border-b-2 border-val-red text-center text-xl p-2 bg-transparent outline-none font-script text-val-wine placeholder-pink-300">
+                    
+                    <button onclick="openGift()" class="mt-6 bg-val-red text-white w-full py-3 rounded-full font-serif font-bold shadow-lg hover:bg-val-wine transition transform active:scale-95">
+                        Open Gift ✂️
+                    </button>
+                </div>
+            </div>
+            <div class="page-face back"></div>
+        </div>
+
+    </div>
+</div>
+
+<div id="overlay" class="fixed inset-0 bg-black/80 z-50 hidden flex items-center justify-center">
+    <div class="bg-white p-8 rounded-xl text-center animate-bounce m-4">
+        <div class="text-6xl mb-4">💑</div>
+        <h2 class="text-3xl font-script text-val-red">Yay! You said YES!</h2>
+        <p class="text-gray-600 mt-2">You've made me the happiest person alive!</p>
+        <button onclick="closeOverlay()" class="mt-4 bg-val-wine text-white px-6 py-2 rounded-full">Continue</button>
+    </div>
+</div>
+
+<script>
+    // --- UPDATED TEXT CONTENT ---
+    const daysData = [
+        { d: "Feb 7", t: "Rose Day", i: "🌹", q: "Just as a rose fills the air with its sweet fragrance, your presence fills my entire life with endless love and joy. You are my most beautiful flower." },
+        { d: "Feb 8", t: "Propose Day", i: "💍", q: "My heart has spoken, and it only wants you. I want to hold your hand today and walk this beautiful journey of life together, forever." },
+        { d: "Feb 9", t: "Chocolate Day", i: "🍫", q: "Life is like a box of chocolates, but nothing is as sweet as your smile. You add the perfect amount of sweetness to my world every single day." },
+        { d: "Feb 10", t: "Teddy Day", i: "🧸", q: "Sending you this cuddly teddy to remind you that I am always here for you, ready to give you the warmest hugs whenever you need them." },
+        { d: "Feb 11", t: "Promise Day", i: "🤞", q: "On this day, I make a solemn promise to stand by your side through every storm and every sunshine, loving you more with each passing moment." },
+        { d: "Feb 12", t: "Hug Day", i: "🤗", q: "There is no place in the world safer or warmer than your arms. Wrapping you in a tight hug is my favorite way to say I love you." },
+        { d: "Feb 13", t: "Kiss Day", i: "💋", q: "A kiss is the language of the soul when words fail. Sending you a thousand kisses to tell you how much you mean to me." },
+        { d: "Feb 14", t: "Valentine's", i: "❤️", q: "Every day with you feels like a celebration of love. You are my heart, my soul, and my forever Valentine. I love you more than words can say." }
+    ];
+
+    let userName = "";
+    const pagesContainer = document.getElementById('standard-pages');
+    
+    // Inject Pages
+    daysData.forEach((day, index) => {
+        const z = 18 - index;
+        const html = `
+        <div class="page" onclick="flip(this)" style="z-index: ${z};">
+            <div class="page-face front">
+                <div class="absolute top-0 right-4 bg-val-red text-white px-3 py-4 rounded-b-lg text-xs font-bold shadow-md">${day.d}</div>
+                <h3 class="font-script text-2xl text-val-pink mt-2">Dearest <span class="u-name">Love</span></h3>
+                <div class="text-7xl my-4 animate-float">${day.i}</div>
+                <h2 class="font-serif text-2xl text-val-wine font-bold mb-2">${day.t}</h2>
+                <div class="bg-pink-50 p-4 rounded-lg border border-pink-200 shadow-sm w-full">
+                    <p class="font-script text-lg text-gray-700 leading-relaxed">"${day.q}"</p>
+                </div>
+                <div class="mt-auto text-xs text-gray-400 animate-pulse pb-2">TAP TO CONTINUE ➡</div>
+            </div>
+            <div class="page-face back">
+                <div class="text-8xl opacity-5 grayscale">${day.i}</div>
+            </div>
+        </div>`;
+        pagesContainer.insertAdjacentHTML('beforeend', html);
+    });
+
+    // --- Functions ---
+
+    function openGift() {
+        const input = document.getElementById('username');
+        if (!input.value.trim()) {
+            alert("Please enter your name first!");
+            return;
+        }
+        
+        userName = input.value;
+        document.querySelectorAll('.u-name').forEach(el => el.textContent = userName);
+        document.getElementById('calc-name1').value = userName;
+
+        // Visual Effect for Opening
+        const heartGift = document.getElementById('heart-gift');
+        heartGift.style.transform = "scale(1.5) rotate(10deg)";
+        heartGift.style.opacity = "0";
+        
+        triggerConfetti();
+
+        // Delay flip slightly for effect
+        setTimeout(() => {
+            flip(document.getElementById('cover-page'));
+        }, 500);
+    }
+
+    function flip(element) {
+        element.classList.add('flipped');
+        setTimeout(() => {
+            element.style.zIndex = "0"; // Move to bottom of stack
+        }, 600); 
+    }
+
+    // --- Proposal Buttons ---
+    const noBtn = document.getElementById('no-btn');
+    const moveNo = (e) => {
+        e.preventDefault(); 
+        const x = (Math.random() - 0.5) * 150;
+        const y = (Math.random() - 0.5) * 100;
+        noBtn.style.transform = `translate(${x}px, ${y}px)`;
+    };
+    noBtn.addEventListener('mouseover', moveNo);
+    noBtn.addEventListener('click', moveNo);
+
+    function sayYes() {
+        triggerConfetti();
+        document.getElementById('overlay').classList.remove('hidden');
+    }
+
+    function closeOverlay() {
+        document.getElementById('overlay').classList.add('hidden');
+        flip(document.getElementById('page-proposal'));
+    }
+
+    // --- Calculator ---
+    function calculate() {
+        const p2 = document.getElementById('calc-name2').value;
+        if(!p2) return alert("Enter partner's name");
+        
+        const score = Math.floor(Math.random() * 11) + 90; // 90-100%
+        const display = document.getElementById('result');
+        
+        let curr = 0;
+        const timer = setInterval(() => {
+            curr += 2;
+            display.textContent = curr + "%";
+            if(curr >= score) {
+                clearInterval(timer);
+                display.textContent = score + "% Soulmates! 💘";
+                triggerConfetti();
+            }
+        }, 30);
+    }
+
+    function triggerConfetti() {
+        for(let i=0; i<40; i++) {
+            const c = document.createElement('div');
+            c.classList.add('confetti');
+            c.style.left = Math.random() * 100 + 'vw';
+            c.style.top = '-20px';
+            c.style.backgroundColor = ['#f00', '#ff0', '#f0f'][Math.floor(Math.random()*3)];
+            c.style.animationDuration = (Math.random() * 2 + 1.5) + 's';
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 4000);
+        }
+    }
+</script>
+</body>
+</html>
